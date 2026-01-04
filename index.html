@@ -1,0 +1,188 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>HBD love</title>
+
+    <link type="text/css" rel="stylesheet" href="file/default.css">
+
+    <script type="text/javascript" src="file/jquery.min.js"></script>
+    <script type="text/javascript" src="file/jscex.min.js"></script>
+    <script type="text/javascript" src="file/jscex-parser.js"></script>
+    <script type="text/javascript" src="file/jscex-jit.js"></script>
+    <script type="text/javascript" src="file/jscex-builderbase.min.js"></script>
+    <script type="text/javascript" src="file/jscex-async.min.js"></script>
+    <script type="text/javascript" src="file/jscex-async-powerpack.min.js"></script>
+    <script type="text/javascript" src="file/function.js" charset="utf-8"></script>
+    <script type="text/javascript" src="file/love.js" charset="utf-8"></script>
+
+    <!-- AUDIO PLAY FUNCTION -->
+    <script>
+        function playAudio() {
+            var audio = document.getElementById("myAudio");
+            audio.volume = 0.8;
+            audio.play().catch(function (e) {
+                console.log("Audio blocked until user interaction");
+            });
+        }
+    </script>
+</head>
+
+<body>
+    <div id="main">
+        <div id="error">
+            Please use 
+            <a href="http://www.google.cn/chrome/">Chrome</a> or
+            <a href="http://firefox.com.cn/download/">Firefox</a>
+        </div>
+
+        <!-- AUDIO (NO AUTOPLAY) -->
+        <audio id="myAudio" preload="auto">
+            <source src="aud.mp3" type="audio/mp3">
+        </audio>
+
+        <div id="wrap">
+            <div id="text">
+                <div id="code">
+                    <span class="say">-Hey you, my ChotaPacket 💞</span><br>
+                    <span class="say">-Happy Birthday, to you 🎈</span><br>
+                    <span class="say">-May God bless you with all the happiness you deserve 🍀</span><br>
+                    <span class="say">-Every moment with you feels like magic ✨</span><br>
+                    <span class="say">-You make my heart smile without even trying 💖</span><br>
+                    <span class="say">-Your laugh is my favorite sound 😂</span><br>
+                    <span class="say">-Your smile… yeah, that one melts me every time 🫠</span><br>
+                    <span class="say">-Thank you for being my safe place and my biggest joy 🤍</span><br>
+                    <span class="say">-Life feels warmer, sweeter, and better with you in it 💕</span><br>
+                    <span class="say">-I can’t promise perfection, but I try my best… <i>me</i> — always 💫</span><br>
+                    <span class="say">-Always ready for gudi gudiiiiiiiiiiiiiii 😏💖</span><br>
+                    <span class="say">-And maybe hold you a little longer than usual 😌</span><br>
+                    <span class="say">-Today is all about you, my CHOTAPACKET 🎂🔥</span><br>
+                    <span class="say love">- I #### YOU TOO MY CHOTAPACKET!!!!!! ❤️‍🔥</span><br>
+                </div>
+            </div>
+
+            <div id="clock-box">
+                <span id="clock">577 days 0 hours 0 minutes 0 seconds</span>
+            </div>
+
+            <canvas id="canvas" width="1100" height="680"></canvas>
+        </div>
+    </div>
+
+<script>
+(function () {
+    var canvas = $('#canvas');
+
+    if (!canvas[0].getContext) {
+        $("#error").show();
+        return;
+    }
+
+    var width = canvas.width();
+    var height = canvas.height();
+    canvas.attr("width", width);
+    canvas.attr("height", height);
+
+    var opts = {
+        seed: {
+            x: width / 2 - 20,
+            color: "rgb(190, 26, 37)",
+            scale: 2
+        },
+        branch: [[535, 680, 570, 250, 500, 200, 30, 100]],
+        bloom: {
+            num: 700,
+            width: 1080,
+            height: 650
+        },
+        footer: {
+            width: 1200,
+            height: 5,
+            speed: 10
+        }
+    };
+
+    var tree = new Tree(canvas[0], width, height, opts);
+    var seed = tree.seed;
+    var foot = tree.footer;
+    var hold = 1;
+
+    // 🎵 PLAY MUSIC ON FIRST CLICK
+    canvas.one("click", function () {
+        playAudio();
+    });
+
+    canvas.click(function (e) {
+        var offset = canvas.offset();
+        var x = e.pageX - offset.left;
+        var y = e.pageY - offset.top;
+
+        if (seed.hover(x, y)) {
+            hold = 0;
+            canvas.unbind("mousemove");
+            canvas.removeClass('hand');
+        }
+    }).mousemove(function (e) {
+        var offset = canvas.offset();
+        var x = e.pageX - offset.left;
+        var y = e.pageY - offset.top;
+        canvas.toggleClass('hand', seed.hover(x, y));
+    });
+
+    var seedAnimate = eval(Jscex.compile("async", function () {
+        seed.draw();
+        while (hold) {
+            $await(Jscex.Async.sleep(10));
+        }
+        while (seed.canScale()) {
+            seed.scale(0.95);
+            $await(Jscex.Async.sleep(10));
+        }
+        while (seed.canMove()) {
+            seed.move(0, 2);
+            foot.draw();
+            $await(Jscex.Async.sleep(10));
+        }
+    }));
+
+    var growAnimate = eval(Jscex.compile("async", function () {
+        do {
+            tree.grow();
+            $await(Jscex.Async.sleep(10));
+        } while (tree.canGrow());
+    }));
+
+    var flowAnimate = eval(Jscex.compile("async", function () {
+        do {
+            tree.flower(2);
+            $await(Jscex.Async.sleep(10));
+        } while (tree.canFlower());
+    }));
+
+    var moveAnimate = eval(Jscex.compile("async", function () {
+        tree.snapshot("p1", 240, 0, 610, 680);
+        while (tree.move("p1", 500, 0)) {
+            foot.draw();
+            $await(Jscex.Async.sleep(10));
+        }
+    }));
+
+    var textAnimate = eval(Jscex.compile("async", function () {
+        $("#code").show().typewriter();
+    }));
+
+    var runAsync = eval(Jscex.compile("async", function () {
+        $await(seedAnimate());
+        $await(growAnimate());
+        $await(flowAnimate());
+        $await(moveAnimate());
+        textAnimate().start();
+    }));
+
+    runAsync().start();
+})();
+</script>
+
+</body>
+</html>
